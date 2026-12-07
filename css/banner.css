@@ -151,6 +151,8 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cta-banner__laptop-img {
@@ -186,10 +188,13 @@
   gap: 16px;
   align-items: center;
   justify-content: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cta-form__input {
   flex: 1 1 240px;
+  min-width: 0;
   max-width: 330px;
   height: 50px;
   padding: 0 20px 0 46px;
@@ -216,12 +221,15 @@
 }
 
 .cta-form__submit {
-  height: 50px;
-  padding: 0 30px;
+  min-height: 50px;
+  max-width: 100%;
+  padding: 10px 30px;
 
   font-size: 15px;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .cta-form__submit:focus-visible {
@@ -268,5 +276,34 @@
 
   .cta-form {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cta-banner__card--engineer {
+    padding-inline: 16px;
+  }
+
+  .cta-banner__card--compact {
+    padding: 24px 16px;
+  }
+
+  .cta-banner__info {
+    gap: 12px;
+  }
+
+  .cta-form {
+    width: 100%;
+  }
+
+  .cta-form__input {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .cta-form__submit {
+    width: 100%;
+    padding-inline: 16px;
   }
 }
