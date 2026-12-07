@@ -140,11 +140,75 @@ img {
   outline-offset: 2px;
 }
 
+.scroll-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--color-primary-dark, #007a8c);
+  border-radius: 50%;
+
+  color: var(--color-dark, #100c2d);
+  background-color: var(--color-primary, #05c3db);
+  box-shadow: 0 6px 20px rgba(5, 195, 219, 0.35);
+
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scroll-top:hover {
+  background-color: var(--color-primary-hover, #049fb3);
+  box-shadow: 0 9px 24px rgba(5, 195, 219, 0.45);
+  transform: translateY(-3px);
+}
+
+.scroll-top:active {
+  transform: translateY(0);
+}
+
+.scroll-top:focus-visible {
+  outline: 3px solid var(--color-focus-dark, #007a8c);
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .scroll-top {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button,
   .button:hover,
-  .button:focus-visible {
+  .button:focus-visible,
+  .scroll-top,
+  .scroll-top:hover,
+  .scroll-top:active {
     transform: none;
     transition: none;
+  }
+}
+/* Отступ для переходов по ссылкам под закреплённой шапкой. */
+html {
+  scroll-padding-top: var(--header-height, 100px);
+  scroll-behavior: smooth;
+}
+
+.scroll-top[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
