@@ -8,39 +8,38 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body id="top">
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="site-header__logo" href="/" aria-label="IT-LANCE — на главную страницу">
+      <a class="site-header__logo" href="#top" aria-label="IT-LANCE — на главную страницу">
         <img src="assets/images/logo.png" alt="Логотип IT-LANCE" width="160" height="40">
       </a>
 
       <nav class="main-nav" aria-label="Основная навигация">
         <ul class="main-nav__list">
           <li class="main-nav__item"><a class="main-nav__link" href="#services">Наши услуги</a></li>
-          <li class="main-nav__item"><a class="main-nav__link" href="/articles">Статьи</a></li>
-          <li class="main-nav__item"><a class="main-nav__link" href="/info">Информация</a></li>
-          <li class="main-nav__item"><a class="main-nav__link" href="/about">О нас</a></li>
+          <li class="main-nav__item"><a class="main-nav__link" href="#articles">Статьи</a></li>
+          <li class="main-nav__item"><a class="main-nav__link" href="#info">Информация</a></li>
+          <li class="main-nav__item"><a class="main-nav__link" href="#about">О нас</a></li>
           <li class="main-nav__item"><a class="main-nav__link" href="#contacts">Контакты</a></li>
         </ul>
       </nav>
 
       <div class="site-header__actions">
         <a class="button button--outline" href="#form">Отправить заявку</a>
-        <button class="lang-switch" type="button" aria-label="Переключить язык интерфейса">РУС</button>
       </div>
     </div>
   </header>
 
   <main>
     <section class="services" id="services" aria-labelledby="services-title">
-      <h1 class="visually-hidden" id="services-title">IT-аутсорсинг и комплексное обслуживание инфраструктуры</h1>
+      <h1 class="visually-hidden services__title" id="services-title">IT-аутсорсинг и комплексное обслуживание инфраструктуры</h1>
       <div class="services__inner">
         <img class="services__image" src="assets/images/it-outsourcing.png"
           alt="Инфографика услуг IT-аутсорсинга IT-LANCE" width="1920" height="850">
       </div>
-      <ul class="visually-hidden">
+      <ul class="visually-hidden services__list">
         <li>Настройка удаленной работы</li>
         <li>IT аудит</li>
         <li>Серверы</li>
@@ -58,6 +57,7 @@
     <section class="clients" aria-labelledby="clients-title">
       <div class="container">
         <h2 class="section-title clients__title" id="clients-title">Для кого</h2>
+        <p class="clients__status" id="clients-status" aria-live="polite" hidden>Выбрано направлений: 0</p>
 
         <div class="clients__list">
           <article class="client-card">
@@ -70,6 +70,9 @@
               <li class="client-card__item">Оптимизируйте издержки на обслуживание IT-инфраструктуры</li>
               <li class="client-card__item">Исключите простой оборудования</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
 
           <article class="client-card">
@@ -82,6 +85,9 @@
               <li class="client-card__item">Отсутствие затрат на содержание дорогостоящих специалистов</li>
               <li class="client-card__item">Возврат инвестиций в IT-инфраструктуру</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
 
           <article class="client-card">
@@ -94,18 +100,24 @@
               <li class="client-card__item">Фокусируйтесь на стратегическом развитии компании</li>
               <li class="client-card__item">Оперативно и гибко развивайте IT-инфраструктуру</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
 
           <article class="client-card">
             <div class="client-card__visual">
-              <img class="client-card__image" src="assets/images/retail.jpg" alt="Торгово-розничная сеть" width="350"
-                height="200">
+              <img class="client-card__image" src="assets/images/retail.jpg" alt="Торгово-розничная сеть"
+                width="350" height="200">
             </div>
             <h3 class="client-card__title">Торгово-розничные сети</h3>
             <ul class="client-card__list">
               <li class="client-card__item">Настройте эффективную работу РРО и учетного оборудования</li>
               <li class="client-card__item">Объедините торговые точки в безотказную IT-экосистему</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
 
           <article class="client-card">
@@ -119,6 +131,9 @@
                 документацией</li>
               <li class="client-card__item">Реализуйте в работе современные проектные решения</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
 
           <article class="client-card">
@@ -130,6 +145,9 @@
               <li class="client-card__item">Экономьте на обслуживании узкоспециализированных сервисов</li>
               <li class="client-card__item">Обеспечьте максимальный уровень информационной безопасности</li>
             </ul>
+            <button class="button button--outline client-card__select" type="button" aria-pressed="false" hidden>
+              Выбрать направление
+            </button>
           </article>
         </div>
       </div>
@@ -191,6 +209,65 @@
       </div>
     </section>
 
+    <section class="content-section" id="articles" aria-labelledby="articles-title">
+      <div class="container">
+        <h2 class="section-title" id="articles-title">Статьи</h2>
+        <div class="content-section__grid">
+          <article class="info-card">
+            <h3 class="info-card__title">Зачем бизнесу IT-аутсорсинг?</h3>
+            <p>Передача обслуживания IT-инфраструктуры специалистам помогает сократить время простоя оборудования и уменьшить нагрузку на сотрудников.</p>
+            <details class="info-card__details">
+              <summary>Читать подробнее</summary>
+              <p>Внешняя IT-команда может заниматься настройкой компьютеров, серверов и сетей, обновлением программ и устранением технических неполадок. Перед началом сотрудничества полезно определить перечень задач и порядок обращения за поддержкой.</p>
+            </details>
+          </article>
+          <article class="info-card">
+            <h3 class="info-card__title">Что такое IT-аудит?</h3>
+            <p>IT-аудит помогает оценить состояние оборудования, программного обеспечения и сети организации.</p>
+            <details class="info-card__details">
+              <summary>Читать подробнее</summary>
+              <p>Во время аудита проверяют состав оборудования, настройки доступа, обновления и резервное копирование. По итогам можно определить слабые места и составить план улучшения инфраструктуры.</p>
+            </details>
+          </article>
+          <article class="info-card">
+            <h3 class="info-card__title">Как защитить данные компании?</h3>
+            <p>Резервное копирование, своевременные обновления и ограничение доступа помогают снизить риск потери информации.</p>
+            <details class="info-card__details">
+              <summary>Читать подробнее</summary>
+              <p>Важно регулярно создавать резервные копии, проверять возможность восстановления данных, использовать уникальные пароли и многофакторную аутентификацию там, где она доступна.</p>
+            </details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="info" aria-labelledby="info-title">
+      <div class="container">
+        <h2 class="section-title" id="info-title">Информация</h2>
+        <div class="info-panel">
+          <h3 class="info-card__title">С чего начать сотрудничество?</h3>
+          <ol class="info-panel__steps">
+            <li>Определите, какие IT-задачи необходимо решить.</li>
+            <li>Выберите интересующие направления обслуживания.</li>
+            <li>Оставьте контактные данные и опишите задачу в форме заявки.</li>
+          </ol>
+          <a class="button button--outline" href="#form">Перейти к заявке</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <h2 class="section-title" id="about-title">О нас</h2>
+        <div class="info-panel">
+          <h3 class="info-card__title">IT-LANCE</h3>
+          <p>IT-LANCE — проект в сфере IT-аутсорсинга и комплексного обслуживания инфраструктуры организаций. Основные направления — обслуживание компьютеров и серверов, настройка локальных сетей, облачные технологии и защита информации.</p>
+          <p>Услуги ориентированы на офисы разного масштаба, торговые сети, государственные организации и банки.</p>
+          <a class="button button--outline" href="#contacts">Контакты</a>
+        </div>
+      </div>
+    </section>
+
     <section class="feedback" id="form" aria-labelledby="feedback-title">
       <div class="container feedback__inner">
         <div class="feedback__card">
@@ -242,6 +319,15 @@
     </div>
   </footer>
 
+  <button class="scroll-top" type="button" aria-label="Вернуться в начало страницы" title="Наверх" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  </button>
+  <script src="scripts/script.js"></script>
+
 </body>
+
 
 </html>
