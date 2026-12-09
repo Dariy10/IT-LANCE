@@ -1,0 +1,147 @@
+/* Бейдж пользователя и кнопка выхода в шапке */
+.account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill, 9999px);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: var(--color-heading-navy, #1e3a5f);
+  background-color: rgba(5, 195, 219, 0.14);
+}
+
+.logout-form {
+  margin: 0;
+}
+
+/* Плашка для гостя на месте закрытой формы */
+.guest-notice {
+  text-align: center;
+}
+
+.guest-notice__text {
+  max-width: 520px;
+  margin: 0 auto 28px;
+
+  font-size: 16px;
+  line-height: 1.6;
+
+  color: var(--color-muted, #525e6b);
+}
+
+/* Отдельная страница входа login.php */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.auth-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  padding-block: var(--space-5, 48px);
+}
+
+.auth-main__inner {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-card {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 44px 40px;
+  border-radius: var(--radius-lg, 24px);
+
+  color: var(--color-surface, #ffffff);
+  background-color: var(--color-dark, #100c2d);
+  box-shadow: 0 18px 45px rgba(16, 12, 45, 0.22);
+}
+
+.auth-card__title {
+  margin: 0 0 10px;
+
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.auth-card__subtitle {
+  margin: 0 0 28px;
+
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+
+  color: var(--color-dark-muted, #98a6be);
+}
+
+.auth-card__error {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 107, 107, 0.45);
+  border-radius: var(--radius-sm, 8px);
+
+  font-size: 14px;
+  text-align: center;
+
+  color: #ffd6d6;
+  background-color: rgba(220, 38, 38, 0.22);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-form__label {
+  font-size: 14px;
+  font-weight: 500;
+
+  color: var(--color-dark-muted, #98a6be);
+}
+
+.auth-form__input {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill, 9999px);
+
+  font-size: 15px;
+
+  color: var(--color-surface, #ffffff);
+  background-color: var(--color-dark-input, #2b264d);
+}
+
+.auth-form__input::placeholder {
+  color: var(--color-dark-placeholder, #a49fc2);
+}
+
+.auth-form__input:focus-visible {
+  border-color: var(--color-primary, #05c3db);
+  outline: 3px solid var(--color-focus, #05c3db);
+  outline-offset: 2px;
+}
+
+.auth-form__submit {
+  width: 100%;
+  height: 50px;
+  margin-top: 8px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
