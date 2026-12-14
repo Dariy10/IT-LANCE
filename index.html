@@ -212,32 +212,24 @@
     <section class="content-section" id="articles" aria-labelledby="articles-title">
       <div class="container">
         <h2 class="section-title" id="articles-title">Статьи</h2>
-        <div class="content-section__grid">
-          <article class="info-card">
-            <h3 class="info-card__title">Зачем бизнесу IT-аутсорсинг?</h3>
-            <p>Передача обслуживания IT-инфраструктуры специалистам помогает сократить время простоя оборудования и уменьшить нагрузку на сотрудников.</p>
-            <details class="info-card__details">
-              <summary>Читать подробнее</summary>
-              <p>Внешняя IT-команда может заниматься настройкой компьютеров, серверов и сетей, обновлением программ и устранением технических неполадок. Перед началом сотрудничества полезно определить перечень задач и порядок обращения за поддержкой.</p>
-            </details>
-          </article>
-          <article class="info-card">
-            <h3 class="info-card__title">Что такое IT-аудит?</h3>
-            <p>IT-аудит помогает оценить состояние оборудования, программного обеспечения и сети организации.</p>
-            <details class="info-card__details">
-              <summary>Читать подробнее</summary>
-              <p>Во время аудита проверяют состав оборудования, настройки доступа, обновления и резервное копирование. По итогам можно определить слабые места и составить план улучшения инфраструктуры.</p>
-            </details>
-          </article>
-          <article class="info-card">
-            <h3 class="info-card__title">Как защитить данные компании?</h3>
-            <p>Резервное копирование, своевременные обновления и ограничение доступа помогают снизить риск потери информации.</p>
-            <details class="info-card__details">
-              <summary>Читать подробнее</summary>
-              <p>Важно регулярно создавать резервные копии, проверять возможность восстановления данных, использовать уникальные пароли и многофакторную аутентификацию там, где она доступна.</p>
-            </details>
-          </article>
+
+        <div class="articles-state">
+          <p class="articles-state__status" role="status" data-articles-status></p>
+          <button class="button button--outline" type="button" data-articles-retry hidden>Повторить</button>
         </div>
+
+        <div class="content-section__grid" data-articles-list></div>
+
+        <template id="article-card-template">
+          <article class="info-card">
+            <h3 class="info-card__title"></h3>
+            <p class="info-card__summary"></p>
+            <details class="info-card__details">
+              <summary>Читать подробнее</summary>
+              <p class="info-card__text"></p>
+            </details>
+          </article>
+        </template>
       </div>
     </section>
 
@@ -273,31 +265,80 @@
         <div class="feedback__card">
           <h2 class="feedback__title" id="feedback-title">Решим вашу IT - задачу</h2>
 
-          <form class="feedback-form" action="/feedback" method="post">
+          <form class="feedback-form" action="/feedback" method="post" novalidate>
             <div class="feedback-form__row">
-              <div class="feedback-form__field">
+              <div class="feedback-form__field" data-field>
                 <label class="feedback-form__label" for="contact-name">Меня зовут</label>
                 <input class="feedback-form__input feedback-form__input--name" id="contact-name" name="name" type="text"
-                  autocomplete="name" placeholder="Ваше имя" required>
+                  autocomplete="name" placeholder="Ваше имя" required minlength="2" maxlength="50"
+                  aria-describedby="contact-name-error">
+                <p class="feedback-form__error" id="contact-name-error" data-error></p>
               </div>
 
-              <div class="feedback-form__field">
+              <div class="feedback-form__field" data-field>
                 <label class="feedback-form__label" for="contact-phone">телефон</label>
                 <input class="feedback-form__input feedback-form__input--phone" id="contact-phone" name="phone"
-                  type="tel" autocomplete="tel" placeholder="Ваш номер телефона" required>
+                  type="tel" autocomplete="tel" placeholder="Ваш номер телефона" required
+                  pattern="^\+?[0-9\s\-\(\)]{10,18}$" aria-describedby="contact-phone-error">
+                <p class="feedback-form__error" id="contact-phone-error" data-error></p>
               </div>
             </div>
 
-            <div class="feedback-form__field feedback-form__field--message">
+            <div class="feedback-form__row">
+              <div class="feedback-form__field" data-field>
+                <label class="feedback-form__label" for="contact-email">почта</label>
+                <input class="feedback-form__input feedback-form__input--email" id="contact-email" name="email"
+                  type="email" autocomplete="email" placeholder="name@company.ru" required
+                  aria-describedby="contact-email-error">
+                <p class="feedback-form__error" id="contact-email-error" data-error></p>
+              </div>
+
+              <div class="feedback-form__field" data-field>
+                <label class="feedback-form__label" for="contact-devices">кол-во ПК</label>
+                <input class="feedback-form__input feedback-form__input--number" id="contact-devices" name="devices"
+                  type="number" inputmode="numeric" placeholder="От 1 до 500" required min="1" max="500" step="1"
+                  aria-describedby="contact-devices-error">
+                <p class="feedback-form__error" id="contact-devices-error" data-error></p>
+              </div>
+            </div>
+
+            <fieldset class="feedback-form__fieldset" data-field>
+              <legend class="feedback-form__legend">срочность задачи</legend>
+              <div class="feedback-form__radio-group">
+                <label class="feedback-form__radio">
+                  <input type="radio" name="urgency" value="planned" required aria-describedby="contact-urgency-error">
+                  <span>Плановая</span>
+                </label>
+                <label class="feedback-form__radio">
+                  <input type="radio" name="urgency" value="normal" aria-describedby="contact-urgency-error">
+                  <span>В течение дня</span>
+                </label>
+                <label class="feedback-form__radio">
+                  <input type="radio" name="urgency" value="urgent" aria-describedby="contact-urgency-error">
+                  <span>Срочный выезд (до 50 ПК)</span>
+                </label>
+              </div>
+              <p class="feedback-form__error" id="contact-urgency-error" data-error></p>
+            </fieldset>
+
+            <div class="feedback-form__field feedback-form__field--message" data-field>
               <label class="feedback-form__label feedback-form__label--center" for="contact-message">
                 в данный момент, хочу узнать
               </label>
               <textarea class="feedback-form__textarea" id="contact-message" name="message" rows="4"
-                placeholder="Пожалуйста, опишите суть Вашего вопроса" required></textarea>
+                placeholder="Пожалуйста, опишите суть Вашего вопроса (минимум 15 символов)" required minlength="15"
+                maxlength="1000" aria-describedby="contact-message-error"></textarea>
+              <p class="feedback-form__error" id="contact-message-error" data-error></p>
             </div>
 
             <button class="button button--accent feedback-form__submit" type="submit">Отправить</button>
           </form>
+
+          <div class="feedback-result" id="feedback-result" role="status" hidden>
+            <h3 class="feedback-result__title">Заявка проверена и подготовлена к отправке</h3>
+            <p class="feedback-result__note">Собранные данные (JSON):</p>
+            <pre class="feedback-result__code" data-feedback-json></pre>
+          </div>
         </div>
       </div>
     </section>
@@ -328,6 +369,5 @@
   <script src="scripts/script.js"></script>
 
 </body>
-
 
 </html>
