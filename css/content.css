@@ -1,0 +1,67 @@
+/* Статьи, информация и описание компании. */
+.content-section {
+  padding-block: 40px;
+}
+
+.content-section__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-3, 24px);
+  align-items: start;
+}
+
+.info-card,
+.info-panel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--color-border, #dbe7f3);
+  border-radius: var(--radius-md, 16px);
+  background-color: var(--color-surface, #ffffff);
+  box-shadow: 0 10px 30px rgba(0, 110, 220, 0.06);
+  overflow-wrap: anywhere;
+}
+
+.info-card__title {
+  margin: 0 0 16px;
+  color: var(--color-heading-navy, #1e3a5f);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.info-card p,
+.info-panel p {
+  margin: 0 0 16px;
+  color: var(--color-muted, #525e6b);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.info-card__details summary {
+  color: var(--color-primary-dark, #007a8c);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.info-card__details summary:focus-visible {
+  outline: 3px solid var(--color-focus-dark, #007a8c);
+  outline-offset: 4px;
+}
+
+.info-card__details p {
+  margin: 12px 0 0;
+}
+
+.info-panel {
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+.info-panel__steps {
+  margin: 0 0 24px;
+  padding-left: 24px;
+  color: var(--color-muted, #525e6b);
+}
+
+.info-panel__steps li + li {
+  margin-top: 8px;
+}

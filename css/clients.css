@@ -59,6 +59,10 @@
   color: var(--color-muted, #525e6b);
 }
 
+.client-card__item {
+  overflow-wrap: anywhere;
+}
+
 .client-card__item::marker {
   font-size: 1.1em;
 
@@ -67,4 +71,40 @@
 
 .client-card__item + .client-card__item {
   margin-top: 10px;
+}
+
+.clients__status {
+  margin: 0 0 var(--space-4, 32px);
+  font-size: 15px;
+  text-align: center;
+  color: var(--color-muted, #525e6b);
+}
+
+.client-card--selected .client-card__visual {
+  outline: 3px solid var(--color-primary-dark, #007a8c);
+  outline-offset: 3px;
+}
+
+.client-card__list {
+  flex: 1 1 auto;
+}
+
+.client-card__select {
+  align-self: center;
+  margin-top: var(--space-2, 16px);
+}
+
+.client-card--selected .client-card__select {
+  border-color: var(--color-primary, #05c3db);
+  color: var(--color-dark, #100c2d);
+  background-color: var(--color-primary, #05c3db);
+}
+
+.client-card--selected .client-card__select::after {
+  content: " \2713";
+  margin-left: 6px;
+}
+
+.client-card__select[hidden] {
+  display: none;
 }
