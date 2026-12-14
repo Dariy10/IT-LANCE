@@ -1,4 +1,88 @@
-// === Практика №6: Загрузка статей из JSON через fetch ===
+'use strict';
+
+const cards = document.querySelectorAll('.client-card');
+const clientsStatus = document.querySelector('#clients-status');
+const selectedCards = [];
+
+function renderSelection() {
+  cards.forEach(function (card) {
+    const button = card.querySelector('.client-card__select');
+    if (!button) return;
+
+    const isSelected = selectedCards.includes(card);
+    card.classList.toggle('client-card--selected', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+  });
+
+  if (clientsStatus) {
+    clientsStatus.textContent = 'Выбрано направлений: ' + selectedCards.length;
+  }
+}
+
+cards.forEach(function (card) {
+  const button = card.querySelector('.client-card__select');
+  if (!button) return;
+
+  const title = card.querySelector('.client-card__title');
+  if (title) {
+    button.setAttribute('aria-label', 'Выбрать направление: ' + title.textContent.trim());
+  }
+
+  button.hidden = false;
+  button.addEventListener('click', function () {
+    const index = selectedCards.indexOf(card);
+
+    if (index === -1) {
+      selectedCards.push(card);
+    } else {
+      selectedCards.splice(index, 1);
+    }
+
+    renderSelection();
+  });
+});
+
+if (clientsStatus) {
+  clientsStatus.hidden = false;
+}
+renderSelection();
+
+const siteHeader = document.querySelector('.site-header');
+const scrollTopButton = document.querySelector('.scroll-top');
+
+function updateScroll() {
+  if (siteHeader) {
+    siteHeader.classList.toggle('site-header--scrolled', window.scrollY > 20);
+  }
+
+  if (scrollTopButton) {
+    scrollTopButton.hidden = window.scrollY <= 250;
+  }
+}
+
+function updateHeaderHeight() {
+  if (siteHeader) {
+    document.documentElement.style.setProperty('--header-height', siteHeader.offsetHeight + 12 + 'px');
+  }
+}
+
+window.addEventListener('scroll', updateScroll);
+window.addEventListener('resize', updateHeaderHeight);
+window.addEventListener('load', updateHeaderHeight);
+updateScroll();
+updateHeaderHeight();
+
+if (scrollTopButton) {
+  scrollTopButton.addEventListener('click', function () {
+    const logo = document.querySelector('.site-header__logo');
+    if (logo) {
+      logo.focus({ preventScroll: true });
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+}
 
 const ARTICLES_URL = 'data/articles.json';
 const articlesList = document.querySelector('[data-articles-list]');
@@ -63,20 +147,27 @@ if (articlesRetry) {
 
 loadArticles();
 
-// === Практика №6: Валидация формы обратной связи и сбор данных ===
-
 const feedbackForm = document.querySelector('.feedback-form');
 const feedbackResult = document.querySelector('#feedback-result');
 const feedbackJsonOutput = document.querySelector('[data-feedback-json]');
 
 function checkCustomRules(form) {
   const nameField = form.elements.name;
+  const phoneField = form.elements.phone;
   const messageField = form.elements.message;
   const devicesField = form.elements.devices;
   const urgencyValue = form.elements.urgency.value;
 
   const isBlankName = nameField.value !== '' && nameField.value.trim() === '';
   nameField.setCustomValidity(isBlankName ? 'Имя не может состоять только из пробелов' : '');
+
+  const phoneDigits = phoneField.value.replace(/\D/g, '');
+  const isInvalidPhoneDigits = phoneField.value !== '' && (phoneDigits.length < 10 || phoneDigits.length > 15);
+  phoneField.setCustomValidity(
+    isInvalidPhoneDigits
+      ? 'Номер телефона должен содержать от 10 до 15 цифр (сейчас ' + phoneDigits.length + ')'
+      : ''
+  );
 
   const isBlankMessage = messageField.value !== '' && messageField.value.trim() === '';
   messageField.setCustomValidity(isBlankMessage ? 'Описание задачи не может состоять только из пробелов' : '');
@@ -110,7 +201,7 @@ function getFieldErrorMessage(field) {
   }
 
   if (validity.patternMismatch && field.type === 'tel') {
-    return 'Введите корректный номер телефона (10–18 символов: цифры, пробелы, скобки, дефис)';
+    return 'Допустимы только цифры, пробелы, скобки, дефис и знак + (от 10 до 15 цифр)';
   }
 
   if (validity.rangeUnderflow) {
@@ -179,10 +270,10 @@ function validateForm(form) {
 
 function collectFeedbackData(form) {
   const formData = new FormData(form);
-  const selectedDirections = Array.from(document.querySelectorAll('.client-card--selected .client-card__title'))
-    .map(function (title) {
-      return title.textContent.trim();
-    });
+  const selectedDirections = selectedCards.map(function (card) {
+    const title = card.querySelector('.client-card__title');
+    return title ? title.textContent.trim() : '';
+  }).filter(Boolean);
 
   return {
     name: formData.get('name').trim(),
