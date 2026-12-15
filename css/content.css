@@ -65,3 +65,6 @@
 .info-panel__steps li + li {
   margin-top: 8px;
 }
+.articles-state [hidden] {
+  display: none;
+}
