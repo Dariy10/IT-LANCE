@@ -1,5 +1,7 @@
 'use strict';
 
+// === Практика №5: Выбор направлений в блоке «Для кого» ===
+
 const cards = document.querySelectorAll('.client-card');
 const clientsStatus = document.querySelector('#clients-status');
 const selectedCards = [];
@@ -47,6 +49,8 @@ if (clientsStatus) {
 }
 renderSelection();
 
+// === Практика №5: Фиксация шапки и кнопка возврата «Наверх» ===
+
 const siteHeader = document.querySelector('.site-header');
 const scrollTopButton = document.querySelector('.scroll-top');
 
@@ -84,7 +88,9 @@ if (scrollTopButton) {
   });
 }
 
-const ARTICLES_URL = 'data/articles.json';
+// === Практика №7: Загрузка статей из MySQL через api/articles.php ===
+
+const ARTICLES_URL = 'api/articles.php';
 const articlesList = document.querySelector('[data-articles-list]');
 const articlesStatus = document.querySelector('[data-articles-status]');
 const articlesRetry = document.querySelector('[data-articles-retry]');
@@ -92,6 +98,10 @@ const articleTemplate = document.querySelector('#article-card-template');
 
 function createArticleCard(article) {
   const card = articleTemplate.content.firstElementChild.cloneNode(true);
+  const categoryEl = card.querySelector('.info-card__category');
+  if (categoryEl) {
+    categoryEl.textContent = article.categoryTitle || '';
+  }
   card.querySelector('.info-card__title').textContent = article.title;
   card.querySelector('.info-card__summary').textContent = article.summary;
   card.querySelector('.info-card__text').textContent = article.details;
@@ -132,7 +142,7 @@ async function loadArticles() {
     console.error('Не удалось загрузить статьи:', error);
     articlesList.replaceChildren();
     articlesStatus.classList.add('articles-state__status--error');
-    articlesStatus.textContent = 'Не удалось загрузить статьи. Проверьте соединение или запуск через HTTP-сервер.';
+    articlesStatus.textContent = 'Не удалось загрузить статьи с сервера. Проверьте подключение к базе данных.';
     if (articlesRetry) {
       articlesRetry.hidden = false;
     }
@@ -147,9 +157,14 @@ if (articlesRetry) {
 
 loadArticles();
 
+// === Практика №7: Валидация формы, отправка на api/requests.php и обработка ошибок сервера ===
+
 const feedbackForm = document.querySelector('.feedback-form');
 const feedbackResult = document.querySelector('#feedback-result');
 const feedbackJsonOutput = document.querySelector('[data-feedback-json]');
+const feedbackStatus = document.querySelector('[data-feedback-status]');
+const feedbackSubmitBtn = feedbackForm ? feedbackForm.querySelector('.feedback-form__submit') : null;
+let isSubmittingFeedback = false;
 
 function checkCustomRules(form) {
   const nameField = form.elements.name;
@@ -268,6 +283,52 @@ function validateForm(form) {
   return firstInvalid;
 }
 
+function showServerErrors(form, errors) {
+  let firstInvalid = null;
+  const unmappedMessages = [];
+
+  Object.entries(errors).forEach(function (entry) {
+    const fieldName = entry[0];
+    const message = String(entry[1]);
+    const field = form.elements[fieldName];
+
+    if (!field) {
+      unmappedMessages.push(message);
+      return;
+    }
+
+    const targetField = field instanceof RadioNodeList ? field[0] : field;
+    if (!targetField) {
+      unmappedMessages.push(message);
+      return;
+    }
+
+    const container = targetField.closest('[data-field]');
+    const errorEl = container ? container.querySelector('[data-error]') : null;
+    if (errorEl) {
+      errorEl.textContent = message;
+    }
+
+    if (field instanceof RadioNodeList) {
+      Array.from(field).forEach(function (radio) {
+        radio.setAttribute('aria-invalid', 'true');
+      });
+    } else {
+      targetField.setAttribute('aria-invalid', 'true');
+    }
+
+    if (!firstInvalid) {
+      firstInvalid = targetField;
+    }
+  });
+
+  if (unmappedMessages.length > 0 && feedbackStatus) {
+    feedbackStatus.textContent += ' (' + unmappedMessages.join('; ') + ')';
+  }
+
+  return firstInvalid;
+}
+
 function collectFeedbackData(form) {
   const formData = new FormData(form);
   const selectedDirections = selectedCards.map(function (card) {
@@ -282,6 +343,7 @@ function collectFeedbackData(form) {
     devices: Number(formData.get('devices')),
     urgency: formData.get('urgency'),
     message: formData.get('message').trim(),
+    direction: selectedDirections[0] || null,
     selectedDirections: selectedDirections
   };
 }
@@ -304,22 +366,78 @@ if (feedbackForm) {
   feedbackForm.addEventListener('input', revalidateOnEdit);
   feedbackForm.addEventListener('change', revalidateOnEdit);
 
-  feedbackForm.addEventListener('submit', function (event) {
+  feedbackForm.addEventListener('submit', async function (event) {
     event.preventDefault();
+
+    if (isSubmittingFeedback) return;
 
     const firstInvalid = validateForm(feedbackForm);
     if (firstInvalid) {
       if (feedbackResult) {
         feedbackResult.hidden = true;
       }
+      if (feedbackStatus) {
+        feedbackStatus.textContent = '';
+      }
       firstInvalid.focus();
       return;
     }
 
-    const payload = collectFeedbackData(feedbackForm);
-    if (feedbackResult && feedbackJsonOutput) {
-      feedbackJsonOutput.textContent = JSON.stringify(payload, null, 2);
-      feedbackResult.hidden = false;
+    isSubmittingFeedback = true;
+    if (feedbackSubmitBtn) {
+      feedbackSubmitBtn.setAttribute('aria-disabled', 'true');
+    }
+    if (feedbackStatus) {
+      feedbackStatus.classList.remove('feedback-status--error');
+      feedbackStatus.textContent = 'Отправляем заявку…';
+    }
+
+    try {
+      const response = await fetch(feedbackForm.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(collectFeedbackData(feedbackForm)),
+      });
+
+      const data = await response.json().catch(function () {
+        return null;
+      });
+
+      if (response.status === 201 && data) {
+        feedbackForm.reset();
+        if (feedbackResult && feedbackJsonOutput) {
+          feedbackJsonOutput.textContent = JSON.stringify(data, null, 2);
+          feedbackResult.hidden = false;
+        }
+        if (feedbackStatus) {
+          feedbackStatus.textContent = 'Заявка №' + data.id + ' успешно сохранена в базе данных.';
+        }
+      } else if (response.status === 422 && data && data.errors) {
+        if (feedbackResult) {
+          feedbackResult.hidden = true;
+        }
+        if (feedbackStatus) {
+          feedbackStatus.classList.add('feedback-status--error');
+          feedbackStatus.textContent = data.error || 'Сервер не принял данные: исправьте отмеченные поля.';
+        }
+        const serverFirstInvalid = showServerErrors(feedbackForm, data.errors);
+        if (serverFirstInvalid) {
+          serverFirstInvalid.focus();
+        }
+      } else {
+        throw new Error('Сервер ответил статусом ' + response.status);
+      }
+    } catch (error) {
+      console.error('Ошибка отправки заявки:', error);
+      if (feedbackStatus) {
+        feedbackStatus.classList.add('feedback-status--error');
+        feedbackStatus.textContent = 'Не удалось сохранить заявку из-за сбоя сервера или сети. Введённые данные сохранены — попробуйте ещё раз.';
+      }
+    } finally {
+      isSubmittingFeedback = false;
+      if (feedbackSubmitBtn) {
+        feedbackSubmitBtn.removeAttribute('aria-disabled');
+      }
     }
   });
 }

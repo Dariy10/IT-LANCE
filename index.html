@@ -34,7 +34,8 @@
 
   <main>
     <section class="services" id="services" aria-labelledby="services-title">
-      <h1 class="visually-hidden services__title" id="services-title">IT-аутсорсинг и комплексное обслуживание инфраструктуры</h1>
+      <h1 class="visually-hidden services__title" id="services-title">IT-аутсорсинг и комплексное обслуживание
+        инфраструктуры</h1>
       <div class="services__inner">
         <img class="services__image" src="assets/images/it-outsourcing.png"
           alt="Инфографика услуг IT-аутсорсинга IT-LANCE" width="1920" height="850">
@@ -107,8 +108,8 @@
 
           <article class="client-card">
             <div class="client-card__visual">
-              <img class="client-card__image" src="assets/images/retail.jpg" alt="Торгово-розничная сеть"
-                width="350" height="200">
+              <img class="client-card__image" src="assets/images/retail.jpg" alt="Торгово-розничная сеть" width="350"
+                height="200">
             </div>
             <h3 class="client-card__title">Торгово-розничные сети</h3>
             <ul class="client-card__list">
@@ -222,6 +223,7 @@
 
         <template id="article-card-template">
           <article class="info-card">
+            <p class="info-card__category"></p>
             <h3 class="info-card__title"></h3>
             <p class="info-card__summary"></p>
             <details class="info-card__details">
@@ -253,7 +255,9 @@
         <h2 class="section-title" id="about-title">О нас</h2>
         <div class="info-panel">
           <h3 class="info-card__title">IT-LANCE</h3>
-          <p>IT-LANCE — проект в сфере IT-аутсорсинга и комплексного обслуживания инфраструктуры организаций. Основные направления — обслуживание компьютеров и серверов, настройка локальных сетей, облачные технологии и защита информации.</p>
+          <p>IT-LANCE — проект в сфере IT-аутсорсинга и комплексного обслуживания инфраструктуры организаций. Основные
+            направления — обслуживание компьютеров и серверов, настройка локальных сетей, облачные технологии и защита
+            информации.</p>
           <p>Услуги ориентированы на офисы разного масштаба, торговые сети, государственные организации и банки.</p>
           <a class="button button--outline" href="#contacts">Контакты</a>
         </div>
@@ -265,7 +269,7 @@
         <div class="feedback__card">
           <h2 class="feedback__title" id="feedback-title">Решим вашу IT - задачу</h2>
 
-          <form class="feedback-form" action="/feedback" method="post" novalidate>
+          <form class="feedback-form" action="api/requests.php" method="post" novalidate>
             <div class="feedback-form__row">
               <div class="feedback-form__field" data-field>
                 <label class="feedback-form__label" for="contact-name">Меня зовут</label>
@@ -334,9 +338,11 @@
             <button class="button button--accent feedback-form__submit" type="submit">Отправить</button>
           </form>
 
+          <p class="feedback-status" role="status" data-feedback-status></p>
+
           <div class="feedback-result" id="feedback-result" role="status" hidden>
-            <h3 class="feedback-result__title">Заявка проверена и подготовлена к отправке</h3>
-            <p class="feedback-result__note">Собранные данные (JSON):</p>
+            <h3 class="feedback-result__title">Заявка сохранена в базе данных</h3>
+            <p class="feedback-result__note">Ответ сервера (JSON):</p>
             <pre class="feedback-result__code" data-feedback-json></pre>
           </div>
         </div>
