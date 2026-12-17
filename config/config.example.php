@@ -8,5 +8,5 @@ return [
         'user' => 'root',
         'password' => '',
     ],
-    'debug' => true,
+    'debug' => false,
 ];

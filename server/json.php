@@ -13,7 +13,7 @@ function send_json(int $status, $data): void
     exit;
 }
 
-function send_error(int $status, string $message, array $errors = [], ?string $debug = null): void
+function send_error(int $status, string $message, array $errors = []): void
 {
     $payload = ['error' => $message];
 
@@ -21,26 +21,12 @@ function send_error(int $status, string $message, array $errors = [], ?string $d
         $payload['errors'] = $errors;
     }
 
-    if ($debug !== null) {
-        $payload['debug'] = $debug;
-    }
-
     send_json($status, $payload);
 }
 
 set_exception_handler(function (Throwable $e): void {
     error_log($e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
-
-    $debugMessage = null;
-    $configPath = __DIR__ . '/../config/config.php';
-    if (is_file($configPath)) {
-        $cfg = require $configPath;
-        if (is_array($cfg) && !empty($cfg['debug'])) {
-            $debugMessage = $e->getMessage();
-        }
-    }
-
-    send_error(500, 'Внутренняя ошибка сервера. Попробуйте позже.', [], $debugMessage);
+    send_error(500, 'Внутренняя ошибка сервера. Попробуйте позже.');
 });
 
 function require_method(array $allowed): string
@@ -59,16 +45,18 @@ function read_json_body(): array
 {
     $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 
-    if (stripos($contentType, 'application/json') !== 0) {
+    if (stripos(trim($contentType), 'application/json') !== 0) {
         send_error(415, 'Ожидается тело запроса в формате JSON (Content-Type: application/json)');
     }
 
     $raw = (string) file_get_contents('php://input');
-    $data = json_decode($raw, true);
+    $decoded = json_decode($raw, false);
 
-    if (!is_array($data)) {
+    // stdClass получается только для JSON-объекта ({} или {...}).
+    // JSON-массивы ([] / [1, 2]), строки, числа, null и битый JSON дают 400.
+    if (json_last_error() !== JSON_ERROR_NONE || !($decoded instanceof stdClass)) {
         send_error(400, 'Тело запроса должно быть корректным JSON-объектом');
     }
 
-    return $data;
+    return get_object_vars($decoded);
 }

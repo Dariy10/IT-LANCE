@@ -1,23 +1,45 @@
 'use strict';
 
-// === Практика №5: Выбор направлений в блоке «Для кого» ===
+// === Практика №5 / №7: Одиночный выбор направления в блоке «Для кого» ===
 
 const cards = document.querySelectorAll('.client-card');
 const clientsStatus = document.querySelector('#clients-status');
-const selectedCards = [];
+const directionError = document.querySelector('[data-direction-error]');
+let selectedCard = null;
+
+function clearDirectionError() {
+  if (directionError) {
+    directionError.textContent = '';
+  }
+
+  cards.forEach(function (card) {
+    const button = card.querySelector('.client-card__select');
+    if (button) {
+      button.removeAttribute('aria-invalid');
+    }
+  });
+}
 
 function renderSelection() {
   cards.forEach(function (card) {
     const button = card.querySelector('.client-card__select');
     if (!button) return;
 
-    const isSelected = selectedCards.includes(card);
+    const isSelected = selectedCard === card;
     card.classList.toggle('client-card--selected', isSelected);
     button.setAttribute('aria-pressed', String(isSelected));
   });
 
   if (clientsStatus) {
-    clientsStatus.textContent = 'Выбрано направлений: ' + selectedCards.length;
+    if (selectedCard) {
+      const title = selectedCard.querySelector('.client-card__title');
+      const label = title ? title.textContent.trim() : '';
+      clientsStatus.textContent = label
+        ? 'Выбрано направлений: 1 (' + label + ')'
+        : 'Выбрано направлений: 1';
+    } else {
+      clientsStatus.textContent = 'Выбрано направлений: 0';
+    }
   }
 }
 
@@ -30,16 +52,14 @@ cards.forEach(function (card) {
     button.setAttribute('aria-label', 'Выбрать направление: ' + title.textContent.trim());
   }
 
+  if (directionError && directionError.id) {
+    button.setAttribute('aria-describedby', directionError.id);
+  }
+
   button.hidden = false;
   button.addEventListener('click', function () {
-    const index = selectedCards.indexOf(card);
-
-    if (index === -1) {
-      selectedCards.push(card);
-    } else {
-      selectedCards.splice(index, 1);
-    }
-
+    selectedCard = selectedCard === card ? null : card;
+    clearDirectionError();
     renderSelection();
   });
 });
@@ -290,8 +310,26 @@ function showServerErrors(form, errors) {
   Object.entries(errors).forEach(function (entry) {
     const fieldName = entry[0];
     const message = String(entry[1]);
-    const field = form.elements[fieldName];
 
+    if (fieldName === 'direction') {
+      if (directionError) {
+        directionError.textContent = message;
+      }
+
+      const targetCard = selectedCard || cards[0] || null;
+      const targetBtn = targetCard ? targetCard.querySelector('.client-card__select') : null;
+      if (targetBtn) {
+        targetBtn.setAttribute('aria-invalid', 'true');
+        if (!firstInvalid) {
+          firstInvalid = targetBtn;
+        }
+      } else {
+        unmappedMessages.push('Направление: ' + message);
+      }
+      return;
+    }
+
+    const field = form.elements[fieldName];
     if (!field) {
       unmappedMessages.push(message);
       return;
@@ -331,10 +369,8 @@ function showServerErrors(form, errors) {
 
 function collectFeedbackData(form) {
   const formData = new FormData(form);
-  const selectedDirections = selectedCards.map(function (card) {
-    const title = card.querySelector('.client-card__title');
-    return title ? title.textContent.trim() : '';
-  }).filter(Boolean);
+  const titleEl = selectedCard ? selectedCard.querySelector('.client-card__title') : null;
+  const direction = titleEl ? titleEl.textContent.trim() : null;
 
   return {
     name: formData.get('name').trim(),
@@ -343,8 +379,7 @@ function collectFeedbackData(form) {
     devices: Number(formData.get('devices')),
     urgency: formData.get('urgency'),
     message: formData.get('message').trim(),
-    direction: selectedDirections[0] || null,
-    selectedDirections: selectedDirections
+    direction: direction,
   };
 }
 
@@ -383,6 +418,7 @@ if (feedbackForm) {
       return;
     }
 
+    clearDirectionError();
     isSubmittingFeedback = true;
     if (feedbackSubmitBtn) {
       feedbackSubmitBtn.setAttribute('aria-disabled', 'true');
@@ -405,6 +441,9 @@ if (feedbackForm) {
 
       if (response.status === 201 && data) {
         feedbackForm.reset();
+        selectedCard = null;
+        clearDirectionError();
+        renderSelection();
         if (feedbackResult && feedbackJsonOutput) {
           feedbackJsonOutput.textContent = JSON.stringify(data, null, 2);
           feedbackResult.hidden = false;
