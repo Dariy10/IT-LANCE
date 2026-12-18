@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IT-LANCE — Цифровые и IT-услуги, абонентское обслуживание</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
 </head>
 
 <body id="top">
@@ -28,6 +29,11 @@
 
       <div class="site-header__actions">
         <a class="button button--outline" href="#form">Отправить заявку</a>
+        <div class="auth-controls" data-auth-controls>
+          <span class="account-badge" data-account-name hidden></span>
+          <button class="button button--outline" type="button" data-logout-btn hidden>Выйти</button>
+          <button class="button button--accent" type="button" data-auth-open>Войти</button>
+        </div>
       </div>
     </div>
   </header>
@@ -268,7 +274,14 @@
       <div class="container feedback__inner">
         <div class="feedback__card">
           <h2 class="feedback__title" id="feedback-title">Решим вашу IT - задачу</h2>
-
+          <div class="feedback-auth-bar feedback-auth-bar--guest" data-feedback-auth-bar>
+            <p class="feedback-auth-bar__text" data-feedback-auth-text>
+              Проверяем состояние входа…
+            </p>
+            <button class="button button--outline" type="button" data-feedback-auth-btn hidden>
+              Войти или зарегистрироваться
+            </button>
+          </div>
           <form class="feedback-form" action="api/requests.php" method="post" novalidate>
             <div class="feedback-form__row">
               <div class="feedback-form__field" data-field>
@@ -372,6 +385,90 @@
       <path d="M12 19V5M5 12l7-7 7 7" />
     </svg>
   </button>
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+    <div class="auth-dialog__inner">
+      <div class="auth-dialog__header">
+        <h2 class="auth-dialog__title" id="auth-dialog-title">Личный кабинет</h2>
+        <button class="auth-dialog__close" type="button" aria-label="Закрыть окно" data-auth-close>&times;</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+        <button class="auth-tabs__btn" type="button" role="tab" aria-selected="true" aria-controls="login-form"
+          id="tab-login" data-auth-tab="login">Вход</button>
+        <button class="auth-tabs__btn" type="button" role="tab" aria-selected="false" aria-controls="register-form"
+          id="tab-register" data-auth-tab="register">Регистрация</button>
+      </div>
+
+      <form class="auth-form" id="login-form" role="tabpanel" aria-labelledby="tab-login" action="api/login.php"
+        method="post" novalidate>
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="login-username">Логин</label>
+          <input class="auth-form__input" id="login-username" name="login" type="text" autocomplete="username" required
+            maxlength="32">
+          <p class="auth-form__error" id="login-username-error" role="alert" data-error></p>
+        </div>
+
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="login-password">Пароль</label>
+          <input class="auth-form__input" id="login-password" name="password" type="password"
+            autocomplete="current-password" required>
+          <p class="auth-form__error" id="login-password-error" role="alert" data-error></p>
+        </div>
+
+        <p class="auth-form__status" role="status" aria-live="polite" data-login-status></p>
+        <button class="button button--accent auth-form__submit" type="submit">Войти</button>
+        <button class="auth-form__switch" type="button" data-auth-switch="register">
+          У меня еще нет аккаунта
+        </button>
+      </form>
+
+      <form class="auth-form" id="register-form" role="tabpanel" aria-labelledby="tab-register"
+        action="api/register.php" method="post" hidden novalidate>
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="reg-name">Имя</label>
+          <input class="auth-form__input" id="reg-name" name="name" type="text" autocomplete="name" required
+            minlength="2" maxlength="80">
+          <p class="auth-form__error" id="reg-name-error" role="alert" data-error></p>
+        </div>
+
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="reg-login">Логин</label>
+          <input class="auth-form__input" id="reg-login" name="login" type="text" autocomplete="username" required
+            minlength="3" maxlength="32" pattern="[a-zA-Z0-9_-]+">
+          <p class="auth-form__hint">Латинские буквы, цифры, дефис или подчёркивание (3–32 символа)</p>
+          <p class="auth-form__error" id="reg-login-error" role="alert" data-error></p>
+        </div>
+
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="reg-email">Email</label>
+          <input class="auth-form__input" id="reg-email" name="email" type="email" autocomplete="email" required
+            maxlength="190">
+          <p class="auth-form__error" id="reg-email-error" role="alert" data-error></p>
+        </div>
+
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="reg-password">Пароль</label>
+          <input class="auth-form__input" id="reg-password" name="password" type="password" autocomplete="new-password"
+            required minlength="12" maxlength="72">
+          <p class="auth-form__hint">Минимум 12 символов, не более 72 байт UTF-8</p>
+          <p class="auth-form__error" id="reg-password-error" role="alert" data-error></p>
+        </div>
+
+        <div class="auth-form__field" data-field>
+          <label class="auth-form__label" for="reg-password-confirm">Повтор пароля</label>
+          <input class="auth-form__input" id="reg-password-confirm" name="passwordConfirm" type="password"
+            autocomplete="new-password" required minlength="12" maxlength="72">
+          <p class="auth-form__error" id="reg-password-confirm-error" role="alert" data-error></p>
+        </div>
+
+        <p class="auth-form__status" role="status" aria-live="polite" data-register-status></p>
+        <button class="button button--accent auth-form__submit" type="submit">Зарегистрироваться</button>
+        <button class="auth-form__switch" type="button" data-auth-switch="login">
+          У меня уже есть аккаунт
+        </button>
+      </form>
+    </div>
+  </dialog>
   <script src="scripts/script.js"></script>
 
 </body>
