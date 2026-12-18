@@ -137,11 +137,13 @@ function validate_request(PDO $pdo, array $input): array
 function insert_request(PDO $pdo, array $data): int
 {
     $stmt = $pdo->prepare(
-        'INSERT INTO requests (direction_id, client_name, phone, email, devices_count, urgency, message)
-         VALUES (:direction_id, :client_name, :phone, :email, :devices_count, :urgency, :message)'
+        'INSERT INTO requests (user_id, direction_id, client_name, phone, email, devices_count, urgency, message)
+         VALUES (:user_id, :direction_id, :client_name, :phone, :email, :devices_count, :urgency, :message)'
     );
 
+    // user_id задаёт серверный обработчик из сессии; клиентское значение сюда не попадает.
     $stmt->execute([
+        'user_id' => $data['user_id'] ?? null,
         'direction_id' => $data['direction_id'],
         'client_name' => $data['client_name'],
         'phone' => $data['phone'],
@@ -157,9 +159,11 @@ function insert_request(PDO $pdo, array $data): int
 function find_request(PDO $pdo, int $id): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT r.id, r.client_name, r.phone, r.email, r.devices_count, r.urgency, r.message, r.created_at,
+        'SELECT r.id, r.user_id, u.name AS user_name,
+                r.client_name, r.phone, r.email, r.devices_count, r.urgency, r.message, r.created_at,
                 d.slug AS direction, d.title AS directionTitle
          FROM requests AS r
+         LEFT JOIN users AS u ON u.id = r.user_id
          LEFT JOIN directions AS d ON d.id = r.direction_id
          WHERE r.id = :id'
     );
@@ -172,6 +176,8 @@ function find_request(PDO $pdo, int $id): ?array
 
     return [
         'id' => (int) $row['id'],
+        'userId' => $row['user_id'] === null ? null : (int) $row['user_id'],
+        'userName' => $row['user_name'],
         'name' => $row['client_name'],
         'phone' => $row['phone'],
         'email' => $row['email'],
