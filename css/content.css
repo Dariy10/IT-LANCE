@@ -68,3 +68,12 @@
 .articles-state [hidden] {
   display: none;
 }
+
+.info-card__category {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark, #007a8c);
+}

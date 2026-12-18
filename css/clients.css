@@ -108,3 +108,19 @@
 .client-card__select[hidden] {
   display: none;
 }
+.clients__error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: #b42318;
+}
+
+.clients__error:empty {
+  display: none;
+}
+
+.client-card__select[aria-invalid="true"] {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
+}
