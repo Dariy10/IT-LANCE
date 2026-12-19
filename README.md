@@ -44,7 +44,7 @@ IT-LANCE — сайт услуг для компании, которая ока�
 
 
 ### Запуск в GitHub Codespaces
-1. Откройте репозиторий на ветке `lab/07-php-mysql` и создайте/запустите Codespace (**Code → Codespaces**).
+1. Откройте репозиторий на ветке `lab/08-auth-security` и создайте/запустите Codespace (**Code → Codespaces**).
 2. В терминале в корне проекта создайте файл настроек из образца:
    ```bash
    cp config/config.example.php config/config.php

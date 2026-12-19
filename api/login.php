@@ -30,6 +30,12 @@ if ($errors !== []) {
     send_error(422, 'Заполните логин и пароль', $errors);
 }
 
+// Отклоняем пароль с нулевым байтом или длиннее 72 байт до password_verify() (ограничение bcrypt).
+if (validate_password_limits($rawPassword) !== null) {
+    record_login_failure();
+    send_error(401, 'Неверный логин или пароль');
+}
+
 $login = strtolower(trim($rawLogin));
 $pdo = db();
 $account = find_user_auth_by_login($pdo, $login);

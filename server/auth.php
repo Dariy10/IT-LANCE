@@ -209,6 +209,20 @@ function require_auth(PDO $pdo): array
     return $user;
 }
 
+function validate_password_limits(string $password): ?string
+{
+    if (str_contains($password, "\0")) {
+        return 'Пароль содержит недопустимый символ';
+    }
+
+    if (strlen($password) > PASSWORD_MAX_BYTES) {
+        return sprintf('Пароль не должен превышать %d байт в кодировке UTF-8', PASSWORD_MAX_BYTES);
+    }
+
+    return null;
+}
+
+
 function validate_registration(PDO $pdo, array $input): array
 {
     $errors = [];
@@ -262,12 +276,10 @@ function validate_registration(PDO $pdo, array $input): array
     $password = $input['password'] ?? null;
     if (!is_string($password) || $password === '') {
         $errors['password'] = 'Заполните пароль';
-    } elseif (str_contains($password, "\0")) {
-        $errors['password'] = 'Пароль содержит недопустимый символ';
+    } elseif (($passwordLimitError = validate_password_limits($password)) !== null) {
+        $errors['password'] = $passwordLimitError;
     } elseif (mb_strlen($password, 'UTF-8') < PASSWORD_MIN_CHARS) {
         $errors['password'] = sprintf('Пароль должен содержать минимум %d символов', PASSWORD_MIN_CHARS);
-    } elseif (strlen($password) > PASSWORD_MAX_BYTES) {
-        $errors['password'] = sprintf('Пароль не должен превышать %d байт в кодировке UTF-8', PASSWORD_MAX_BYTES);
     } else {
         $clean['password'] = $password;
     }
@@ -321,7 +333,7 @@ function recent_login_failures(): array
 
     $recent = array_values(array_filter(
         $stored,
-        static fn ($ts): bool => is_int($ts) && ($now - $ts) < LOGIN_WINDOW_SECONDS
+        static fn($ts): bool => is_int($ts) && ($now - $ts) < LOGIN_WINDOW_SECONDS
     ));
 
     $_SESSION['login_failed_at'] = $recent;
