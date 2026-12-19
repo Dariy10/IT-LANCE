@@ -26,8 +26,25 @@ IT-LANCE — сайт услуг для компании, которая ока�
 
 > **Важно:** открывать сайт нужно только через PHP-сервер. При открытии `index.html` напрямую как файла (`file://`) или через Live Server PHP-скрипты не выполняются.
 
+## Доступ и авторизация
+- **Публичное действие (без входа):** чтение статей с категориями (`GET api/articles.php`) и проверка состояния сессии (`GET api/session.php`).
+- **Защищённое действие (только после входа + валидный CSRF-токен `X-CSRF-Token`):** отправка заявки клиента (`POST api/requests.php`). Новая строка сохраняется в таблицу `requests`, а `user_id` назначается строго сервером из сессии (клиентский `user_id` игнорируется). В форме можно выбрать одно направление из блока «Для кого».
+- **Закрытое чтение:** `GET api/requests.php` возвращает `405 Method Not Allowed` (`Allow: POST`) без данных клиентов.
+- **Маршруты авторизации:**
+  - `GET api/session.php` — текущая сессия (`user` или `null`) и CSRF-токен (`Cache-Control: no-store`).
+  - `POST api/register.php` — регистрация (проверка типов, длин, пароля ≥ 12 символов и ≤ 72 байт UTF-8 без `trim()`, `password_hash`, `201` / `422` / `409` / `403`).
+  - `POST api/login.php` — вход (`password_verify`, смена ID сессии и CSRF-токена, лимит 5 попыток за минуту → `429`, общий отказ `401`).
+  - `POST api/logout.php` — выход (`POST` + CSRF, очистка сессии и cookie, `200`; `GET` → `405`).
+
+## База данных (чистая установка и миграция)
+- **Чистый стенд:** импортировать `database/schema.sql`, затем `database/seed.sql` (отдельную миграцию НЕ запускать).
+- **Существующая база №7 (с сохранением записей):** сделать бэкап `mariadb-dump`, затем один раз выполнить `mariadb -h 127.0.0.1 -u root < database/migration_08_auth.sql` (создаёт таблицу `users` и добавляет nullable `requests.user_id` со ссылкой на `users.id`).
+- **Настройки:** скопировать `config/config.example.php` в `config/config.php` (`session_secure => null` определяет `Secure` по HTTPS / порту `443` / переменной `CODESPACES`).
+- Протокол проверок: `docs/auth-checks.md`.
+
+
 ### Запуск в GitHub Codespaces
-1. Откройте репозиторий на ветке `lab/07-php-mysql` и создайте/запустите Codespace (**Code → Codespaces**).
+1. Откройте репозиторий на ветке `lab/08-auth-security` и создайте/запустите Codespace (**Code → Codespaces**).
 2. В терминале в корне проекта создайте файл настроек из образца:
    ```bash
    cp config/config.example.php config/config.php
