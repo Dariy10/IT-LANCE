@@ -7,6 +7,7 @@ CREATE DATABASE IF NOT EXISTS it_lance
 USE it_lance;
 
 DROP TABLE IF EXISTS requests;
+DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS directions;
 DROP TABLE IF EXISTS articles;
 DROP TABLE IF EXISTS article_categories;
@@ -43,8 +44,21 @@ CREATE TABLE directions (
   UNIQUE KEY uq_directions_title (title)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
+  login VARCHAR(32) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_login (login),
+  UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE requests (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NULL,
   direction_id INT UNSIGNED NULL,
   client_name VARCHAR(50) NOT NULL,
   phone VARCHAR(25) NOT NULL,
@@ -54,7 +68,12 @@ CREATE TABLE requests (
   message TEXT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  KEY idx_requests_user (user_id),
   KEY idx_requests_direction (direction_id),
+  CONSTRAINT fk_requests_user
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
   CONSTRAINT fk_requests_direction
     FOREIGN KEY (direction_id) REFERENCES directions (id)
     ON UPDATE CASCADE
